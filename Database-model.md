@@ -19,9 +19,10 @@ create a new step or burst and delete the old one.
 
 ### Database model
 
-![ER diagram of the pgtraj database model](./figure/database_model.png)
+![ER-diagram of the traj database model](https://github.com/mablab/rpostgisLT/blob/0.3/vignettes/figure/database_model.png)
 
-**animal_burst table**\
+**animal_burst table**
+
 Contains animal and burst names and their relation to pgtrajes.
 
 | Name   | Type   | Constraint       | Description                          |
@@ -33,7 +34,8 @@ Contains animal and burst names and their relation to pgtrajes.
 
 Table constraint: the combination of burst_name and pgtraj_id must be unique.
 
-**infoloc table**\
+**infoloc table**
+
 Contains additional information on steps. Mirrors the infolocs attribute of an ltraj object.
 
 | Name    | Type   | Constraint | Description                                          |
@@ -41,7 +43,8 @@ Contains additional information on steps. Mirrors the infolocs attribute of an l
 | id    | serial | PK         | Auto-generated numeric ID of infoloc.                |
 | infoloc | json   |            | Contains the additional information encoded in JSON. |
 
-**pgtraj table**\
+**pgtraj table**
+
 Groups of trajectories, with unique names. Groups can be defined on any criteria, e.g. steps belonging to one ltraj object can form a group, thus belong under one pgtraj.
 
 | Name    | Type   | Constraint       | Description                                      |
@@ -52,7 +55,8 @@ Groups of trajectories, with unique names. Groups can be defined on any criteria
 | time_zone    | text   |                  | Time zone of the corresponding ltraj.            |
 | note | text   |                  |                                                  |
 
-**relocation table**\
+**relocation table**
+
 Contains the geometry and time stamp of relocations.
 
 | Name    | Type   | Constraint | Description                                          |
@@ -61,7 +65,8 @@ Contains the geometry and time stamp of relocations.
 | geom | geometry   |            | Geometry of the relocation. |
 | relocation_time | timestamptz   |            | Time stamp of the relocation. |
 
-**step table**\
+**step table**
+
 Steps and their relocations.
 
 | Name      | Type        | Constraint    | Description                                                                                                           |
@@ -74,7 +79,8 @@ Steps and their relocations.
 | r2n      | float8      |             | R2n parameter copied from the ltraj on import from R. |
 | rel_angle      | float8      |             | Rel.angle parameter copied from the ltraj on import from R. |
 
-**s_i_b_rel table**\
+**s_i_b_rel table**
+
 Relates step, infoloc and burst. The exact same step (ID) can belong to many bursts, as well as a burst can contain many steps. One step–burst pair can relate to only one infoloc entry. So (step1, burst-A) relates to infoloc1, but it is possible that (step1, burst-B) relates to infoloc2.
 
 | Name | Type    | Constraint       | Description                              |
