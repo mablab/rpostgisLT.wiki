@@ -1,3 +1,5 @@
+## Motivation for the package and its relation to adehabitatLT
+
 Recent technological progress allowed ecologists to obtain a huge
 amount and diversity of animal movement data sets (usually from
 wildlife collars/sensors) of increasing spatial and temporal
