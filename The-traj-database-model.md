@@ -1,5 +1,3 @@
-## The traj database model
-
 ### General remarks
 It is possible, but not recommended, to add extra columns to the tables to store
 additional information. For example to preserve the old, non-integer burst IDs
