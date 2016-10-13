@@ -1,5 +1,49 @@
-**NOTE: infolocs of an `ltraj` are not implemented yet! Although infolocs have their
-place in the database model, the `rpostgisLT` functions will ignore them.**
+## Motivation for the package and its relation to adehabitatLT
+
+Recent technological progress allowed ecologists to obtain a huge
+amount and diversity of animal movement data sets (usually from
+wildlife collars/sensors) of increasing spatial and temporal
+resolution and size, together with complex associated information
+related to the environmental context, such as habitat types based on
+remote sensing, population density, or weather. Such data often
+require the use of an integrated database system, and a solution of
+choice is the open-source database management system PostgreSQL, with
+its extension PostGIS, that adds support for spatial data. Storing
+spatial objects in a PostGIS-enabled database is particularly useful
+for movement data, which can be very large, regularly updated, and
+require cleaning and manipulation prior to being used in research.
+
+On the other end of the process, the advancement of a movement ecology
+theoretical framework led to an unprecedented development of new
+analytical tools and methods, mostly available in the R statistical
+environment.  The R package
+[adehabitatLT](https://cran.r-project.org/package=adehabitatLT/)
+is a collection of tools for the analysis of animal movements. In
+particular, it builds on a dedicated class for animal movement data
+(`ltraj` objects), which abstracts movement to a set of trajectories
+and its geometrical descriptors.
+
+**The package `rpostgisLT` focuses on streamlining the workflow for
+biologists storing/processing movement data in PostGIS and analyzing
+it in R, and aims at providing the tools to transparently benefit from
+the power of the most advanced database and statistical systems
+available for movement data. In particular, `rpostgisLT` provides full
+integration with data type `ltraj` from `adehabitatLT` with
+bi-directional conversion between PostGIS and R, by introducing
+the `pgtraj` data type/structure, the PostGIS equivalent of an `ltraj`.**
+
+Before getting started with `rpostgisLT`, we recommend reading the
+[vignette of *adehabitatLT*](https://cran.r-project.org/web/packages/adehabitatLT/vignettes/adehabitatLT.pdf),
+which clearly defines a trajectory and its elements. Let us however
+repeat a few key concepts that are regularly used in this vignette. A
+**trajectory** is a continuous curve described by an animal, person or
+object when it moves. If a trajectory is sampled with e.g. a GPS
+tracker, each measurement represents a **relocation**, while the
+straight line segment that connects two successive relocations forms a
+**step**.
+
+
+## Use cases for the rpostgisLT package
 
 At the core, we are dealing with trajectories, which are loosely
 defined objects, but essentially a sequence of points built into
@@ -34,12 +78,12 @@ con <- dbConnect("PostgreSQL", dbname = <dbname>, host = <host>, user = <user>, 
 ```
 
 The next step will be to check whether the intended pgtraj schema is
-ready to use with the function `pgTrajSchema` (note that by default,
+ready to use with the function `pgtrajSchema` (note that by default,
 the function checks and/or create the schema "traj", which can be
 changed with the `name` argument):
 
 ```{r eval=FALSE}
-pgTrajSchema(con)
+pgtrajSchema(con)
 ```
 
 If it is successful, the function should return `TRUE`, together with
@@ -78,31 +122,35 @@ is.regular(ibexraw)
 attr(ld(ibexraw)$date, "tzone")
 ## This means that it is assumed to be UTC, and is thus converted to
 ## local time zone on display (EDT2EST for me):
-head(ld(ibexraw)$date)                 # Note that the first timestamp
-                                       # should be '2003-06-01
-                                       # 00:00:56'
+head(ld(ibexraw)$date)                    # Note that the first timestamp
+                                          # should be '2003-06-01
+                                          # 00:00:56'
 ## We need to fix that upfront:
 ibex <- ld(ibexraw)
 attr(ibex$date, "tzone") <- "Europe/Paris"
 ibex <- dl(ibex)
 
-ltraj2pgtraj(ibex)                       # Default should be in schema
-                                             # 'traj' and use ltraj name
-                                         # ('ibex') as pgtraj name.
-ibexTest <- pgtraj2ltraj(con, "ibex")    # Default should look into
-                                        # 'traj' schema.
+ltraj2pgtraj(con, ibex)                   # Default should be in schema
+                                          # 'traj' and use ltraj name
+                                          # ('ibex') as pgtraj name.
+ibexTest <- pgtraj2ltraj(con, "ibex")     # Default should look into
+                                          # 'traj' schema.
 all.equal(ibex, ibexTest)
 ## TRUE
 ```
 
-Note that we're working under the assumptions of the changes planned to be implemented in adehabitatLT about the data structure in ltraj: 1) row names are character strings; 2) there is an additional attribute “proj4string” in an ltraj that stores the projection reference.
+Note that changes were implemented to the `ltraj` data structure in `adehabitatLT` v0.3.21:  1) row names are character strings; 2) there is an additional attribute *proj4string* in an ltraj that stores the projection reference. The adehabitatLT package must be updated to that version in order to install `rpostgisLT`; however, old `ltraj`s that were created with a previous version of `adehabitatLT` should still work with `rpostgisLT`, and can be manually updated to include a proj4string using a valid `CRS` object as follows:
 
-Now there are many ways to alter a trajectory (in R or PostgreSQL), but each of them should run smoothly on either side while being transferrable at any time to the other side. Each of these modifications should end up with the same test, i.e. that ‘all.equal' between the original R object and the one that has been stored in PostgreSQL and retrieved in R returns ‘TRUE'.
+```{r eval=FALSE}
+attr(ltraj, "proj4string") <- CRS("+proj=longlat +datum=WGS84")
+```
+
+Now there are many ways to alter a trajectory (in R or PostgreSQL), but each of them should run smoothly on either side while being transferable at any time to the other side. Each of these modifications should end up with the same test, i.e. that `all.equal` between the original R object and the one that has been stored in PostgreSQL and retrieved in R returns `TRUE`.
 
 
 ### Missing steps [seq, t, dt]
 
-‘ltraj' can include NAs in their sequence (i.e. missing relocations), but still provide a record of them with their timestamp but no coordinates (as is the case with ‘puechcirc' for instance). On the other hand, ‘ibexraw' only provides a record when coordinates are available. We can add missing relocations using ‘setNA':
+An `ltraj` can include NAs in their sequence (i.e. missing relocations), but still provide a record of them with their timestamp but no coordinates (as is the case with the example dataset `puechcirc`). On the other hand, `ibexraw` only provides a record when coordinates are available. We can add missing relocations using `setNA`:
 
 ```{r eval=FALSE}
 refda <- strptime("2003-06-01 00:00", "%Y-%m-%d %H:%M", tz = "Europe/Paris")
@@ -115,11 +163,11 @@ all.equal(ibex, ibexTest)
 
 ### Regularize [t, dt]
 
-The next logical step is to regularize the trajectory, by “rounding” timestamps to their expected values using ‘sett0'::
+The next logical step is to regularize the trajectory, by "rounding" timestamps to their expected values using `sett0'`:
 
 ```{r eval=FALSE}
 (ibex <- sett0(ibex, refda, 4, units = "hour"))
-ibex.bkp <- ibex                        # At this stage, 'ibex' is our
+ibex.ref <- ibex                        # At this stage, 'ibex' is our
                                         # reference data
 ltraj2pgtraj(con, ibex, overwrite = TRUE)
 ibexTest <- pgtraj2ltraj(con, "ibex")
@@ -139,7 +187,7 @@ ibex <- removeinfo(ibex)
 ltraj2pgtraj(con, ibex, overwrite = TRUE)
 ibexTest <- pgtraj2ltraj(con, "ibex")
 all.equal(ibex, ibexTest)
-## TRUE
+## R uses fractional seconds (PostGIS doesn't), so dates are not exactly equal
 
 ## 2. In time
 ibex <- ibex.ref
@@ -153,7 +201,7 @@ all.equal(ibex, ibexTest)
 
 ### Subset the trajectory [seq, (geom), (dt)]
 
-In practice, there is two ways to subset a trajectory: by querying its parameters (or infolocs) on a specific condition, or by subsampling the trajectory at regular intervals.
+In practice, there are two ways to subset a trajectory: by querying its parameters (or infolocs) on a specific condition, or by sub-sampling the trajectory at regular intervals.
 
 ```{r eval=FALSE}
 ## 1. Subset on given parameters
@@ -181,6 +229,7 @@ dlfast <- function(x) {
 }
 ibex <- dlfast(ibex)
 head(ibex[[1]])
+attr(ibex, "proj4string") <- CRS()
 ltraj2pgtraj(con, ibex, overwrite = TRUE)
 ibexTest <- pgtraj2ltraj(con, "ibex")
 all.equal(ibex, ibexTest)
@@ -210,8 +259,8 @@ The opposite process is to bind bursts from a unique individual into a single bu
 
 ```{r eval=FALSE}
 ## 2. Bind back by individual:
-(ibex <- bindltraj(ibex))
-ibex <- removeinfo(ibex)
+(ibex <- bindltraj(ibex))   # Note that this adds "infolocs" to the ltraj
+                            # which are also stored in the pgtraj data structure
 ltraj2pgtraj(con, ibex, overwrite = TRUE)
 ibexTest <- pgtraj2ltraj(con, "ibex")
 all.equal(ibex, ibexTest)
@@ -219,13 +268,15 @@ all.equal(ibex, ibexTest)
 
 ### Combine trajectories or bursts [burst, traj]
 
-The structure of a ltraj allows to combine different ltraj objects (or selection of bursts); in other word, a ltraj is a collection of bursts (technically a ‘list'), which can be manipulated just as a list:
+The structure of a ltraj allows to combine different ltraj objects (or selection of bursts); in other word, a ltraj is a collection of bursts (technically a `list`), which can be manipulated just as any R `list`:
 
 ```{r eval=FALSE}
 ibex <- ibex.ref
 ibex2 <- ibex
 burst(ibex2) <- paste(burst(ibex2), "2", sep = "-")
 (ibex <- c(ibex, ibex2)[order(id(c(ibex, ibex2)))])
+attr(ibex, "proj4string") <- CRS()
+
 ltraj2pgtraj(con, ibex, overwrite = TRUE)
 ibexTest <- pgtraj2ltraj(con, "ibex")
 all.equal(ibex, ibexTest)
