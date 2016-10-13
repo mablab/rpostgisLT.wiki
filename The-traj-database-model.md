@@ -45,7 +45,7 @@ PostGIS *geometry* linestring and points for the step and start and end point of
 
 ### Database model
 
-![Fig 1. Tables and views that make up the pgtraj database model; this example is for a pgtraj schema containing two pgtrajes ("pgtraj1" and "pgtraj2").](https://github.com/mablab/rpostgisLT/tree/master/vignettes/figure/database_model.png)
+![Fig 1. Tables and views that make up the pgtraj database model; this example is for a pgtraj schema containing two pgtrajes ("pgtraj1" and "pgtraj2").](https://github.com/mablab/rpostgisLT/blob/master/vignettes/figure/database_model.png)
 
 ***animal_burst* table**\
 Contains animal and burst names and their relation to pgtrajes.
