@@ -117,12 +117,12 @@ Contain additional information on locations/steps for each pgtraj (optional).
 | ... | any |            | Additional columns as in the infolocs of an ltraj object |
 
 ### Storing geometries in PostGIS
-PostGIS stores spatial data in either *geometry* or *geography* data types. The key difference between the two is that the *geometry* type is based on the Cartesian grid, while the *geography* type is based on the WGS 84 lon/lat SRID 4326 geodetic coordinate reference system (CRS)[^1]. In order to accurately calculate parameters in trajectories that span across large areas and have steps of tens of kilometers long, the earth cannot be considered in two dimensions, and the data must be appropriately projected. Hence the *geography* type seems to be the obvious choice to store the relocation and step geometries in the database. Unfortunately, as of PostGIS 2.2, only a limited selection of functions support the *geography* type[^2], and many of the *geometry-only* functions are used to calculate the step parameters. 
+PostGIS stores spatial data in either *geometry* or *geography* data types. The key difference between the two is that the *geometry* type is based on the Cartesian grid, while the *geography* type is based on the WGS 84 lon/lat SRID 4326 geodetic coordinate reference system (CRS)[1]. In order to accurately calculate parameters in trajectories that span across large areas and have steps of tens of kilometers long, the earth cannot be considered in two dimensions, and the data must be appropriately projected. Hence the *geography* type seems to be the obvious choice to store the relocation and step geometries in the database. Unfortunately, as of PostGIS 2.2, only a limited selection of functions support the *geography* type[2], and many of the *geometry-only* functions are used to calculate the step parameters. 
 
 The R object class *ltraj* assumes that the coordinates stored in the object are projected and their projection is known. However, in many cases the projection is not known or ignored, therefore the data should be treated as unprojected. Because the *geography* type stores the data in the WGS 84 lon/lat CRS, this case cannot be handled and assuming the WGS 84 projection for each dataset would be clearly erroneous.
 
-[^1]: Obe, R.O., Hsu, L.S., 2015. PostGIS in action, Second edition. ed. Manning, Shelter Island, NY.
-[^2]: http://postgis.net/docs/PostGIS_Special_Functions_Index.html#PostGIS_TypeFunctionMatrix
+[1] Obe, R.O., Hsu, L.S., 2015. PostGIS in action, Second edition. ed. Manning, Shelter Island, NY.<br>
+[2] http://postgis.net/docs/PostGIS_Special_Functions_Index.html#PostGIS_TypeFunctionMatrix
 
 ### Managing projections in PostGIS and R
 From `adehabitat` version 0.3.21 an *ltraj* object stores the projection of the relocations in
@@ -159,6 +159,6 @@ format(ibexraw[[1]][1, "date"], tz="America/Florida", usetz=TRUE)
 Notice that the time zone 'America/Florida' is **not valid**, as it is not in the
 system's time zone database. Therefore the dates are assumed to be in the 
 standard time zone (UTC) and no warning is given. To check the valid time
-zone names in your system use `OlsonNames()`[^3].
+zone names in your system use `OlsonNames()`[3].
 
-[^3]: http://stat.ethz.ch/R-manual/R-devel/library/base/html/timezones.html
+[3] http://stat.ethz.ch/R-manual/R-devel/library/base/html/timezones.html
