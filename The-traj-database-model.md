@@ -90,8 +90,8 @@ Steps and their relocations.
 | Name      | Type        | Constraint    | Description                                                                                                           |
 |-----------|-------------|---------------|-----------------------------------------------------------------------------------------------------------------------|
 | id      | serial      | PK            | Auto-generated numeric ID of step. |
-| relocation_id_1      | integer      | FK            | ID of the first relocation that form a step |
-| relocation_id_2      | integer      | FK            | ID of the second relocation that form a step |
+| relocation_id_1      | integer      | FK, on delete cascade  | ID of the first relocation that form a step |
+| relocation_id_2      | integer      | FK, on delete set null | ID of the second relocation that form a step |
 | dt        | interval    |  | Duration of the step.                                                                                                 |
 | r_rowname | text        |  | Row name in the ltraj. This value is used for backward referencing between pgtraj and ltraj.                          |
 | r2n      | float8      |             | R2n parameter copied from the ltraj on import from R. |
