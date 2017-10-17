@@ -4,6 +4,6 @@
 
 If you use the keys or buttons to explore a trajectory, you can set the amount of time increment in the *Increment* input box. Additionally, you can adjust the "width" of the *Time window* in the *Interval* input box.
 
-The color of both the *bursts* and *steps* are governed by the *Color* switch. The colors are assigned either by the burst name or by the animal name. Note that the color scheme 
+The color of both the *bursts* and *steps* are governed by the *Color* switch. The colors are assigned either by the burst name or by the animal name.
 
 ![User interface of explorePgtraj](https://github.com/mablab/rpostgisLT/blob/master/vignettes/fig/explorePgtraj_ui.png)
